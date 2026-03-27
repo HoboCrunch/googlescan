@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goggle Scan</title>
+<style>
+  * { margin: 0; padding: 0; cursor: url('cursor.png') 32 32, auto; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+
+  #hero {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    max-width: 70vw;
+    max-height: 70vh;
+    border-radius: 16px;
+    box-shadow: 0 0 60px rgba(0, 150, 255, 0.5);
+  }
+
+  .bouncer {
+    position: absolute;
+    font-weight: 900;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 1;
+    text-shadow: 0 0 10px currentColor;
+  }
+</style>
+</head>
+<body>
+
+<img id="hero" src="googles.png" alt="Goggles">
+
+<script>
+const colors = [
+  '#ff0044', '#00ff88', '#00aaff', '#ff00ff', '#ffff00',
+  '#ff6600', '#00ffff', '#ff3399', '#66ff00', '#9933ff',
+  '#ff4444', '#44ff44', '#4444ff', '#ffaa00', '#00ffaa'
+];
+
+const fonts = [
+  'Impact', 'Arial Black', 'Comic Sans MS', 'Courier New',
+  'Georgia', 'Trebuchet MS', 'Verdana', 'Times New Roman'
+];
+
+const words = ['Goggle', 'Scan'];
+const bouncers = [];
+
+function createBouncer() {
+  const el = document.createElement('div');
+  el.className = 'bouncer';
+  el.textContent = words[Math.floor(Math.random() * words.length)];
+
+  const size = 20 + Math.random() * 80;
+  el.style.fontSize = size + 'px';
+  el.style.fontFamily = fonts[Math.floor(Math.random() * fonts.length)];
+  el.style.color = colors[Math.floor(Math.random() * colors.length)];
+  el.style.opacity = 0.6 + Math.random() * 0.4;
+
+  document.body.appendChild(el);
+
+  const rect = el.getBoundingClientRect();
+  const maxX = window.innerWidth - rect.width;
+  const maxY = window.innerHeight - rect.height;
+
+  const speed = 1 + Math.random() * 4;
+  const angle = Math.random() * Math.PI * 2;
+
+  return {
+    el,
+    x: Math.random() * Math.max(maxX, 1),
+    y: Math.random() * Math.max(maxY, 1),
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
+    w: rect.width,
+    h: rect.height
+  };
+}
+
+for (let i = 0; i < 60; i++) {
+  bouncers.push(createBouncer());
+}
+
+function animate() {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+
+  for (const b of bouncers) {
+    b.x += b.vx;
+    b.y += b.vy;
+
+    if (b.x <= 0) { b.x = 0; b.vx *= -1; b.el.style.color = colors[Math.floor(Math.random() * colors.length)]; }
+    if (b.x + b.w >= W) { b.x = W - b.w; b.vx *= -1; b.el.style.color = colors[Math.floor(Math.random() * colors.length)]; }
+    if (b.y <= 0) { b.y = 0; b.vy *= -1; b.el.style.color = colors[Math.floor(Math.random() * colors.length)]; }
+    if (b.y + b.h >= H) { b.y = H - b.h; b.vy *= -1; b.el.style.color = colors[Math.floor(Math.random() * colors.length)]; }
+
+    b.el.style.transform = `translate(${b.x}px, ${b.y}px)`;
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
